@@ -1,0 +1,26 @@
+version: '3.8'
+
+services:
+  mariadb-replication-checker:
+    build: .
+    container_name: mariadb-repl-check
+    ports:
+      - "8080:8080"
+    environment:
+      - DB_HOST=${DB_HOST:-mariadb-replica}
+      - DB_PORT=${DB_PORT:-3306}
+      - DB_USER=${DB_USER:-repl_monitor}
+      - DB_PASSWORD=${DB_PASSWORD}
+    restart: unless-stopped
+    networks:
+      - monitoring
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health')"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+networks:
+  monitoring:
+    driver: bridge
